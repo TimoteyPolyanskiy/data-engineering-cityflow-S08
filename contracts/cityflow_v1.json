@@ -1,0 +1,76 @@
+{
+  "contract_version": "cityflow_v1",
+  "description": "Quality contract for CityFlow orders, order items and delivery events (lab 5). Reference tables (core customers, merchants, products) are used only as lookup sources.",
+  "allowed": {
+    "currency": ["UAH", "USD", "EUR"],
+    "order_status": ["delivered", "cancelled", "refunded", "partially_refunded", "failed", "in_progress"],
+    "event_type": ["order_created", "payment_confirmed", "merchant_accepted", "preparation_started", "ready_for_pickup", "courier_assigned", "courier_picked_up", "courier_arrived", "delivered"],
+    "payload_version": [1]
+  },
+  "thresholds": {
+    "amount_tolerance": "0.01",
+    "freshness_days": 10
+  },
+  "entities": {
+    "orders": {
+      "sources": ["core_orders", "api_orders"],
+      "key": "order_id",
+      "business_fields": ["order_id", "customer_id", "merchant_id", "created_at", "order_status", "currency", "subtotal_amount", "delivery_fee", "discount_amount", "total_amount"],
+      "timestamps": ["created_at"],
+      "money": ["subtotal_amount", "delivery_fee", "discount_amount", "total_amount"]
+    },
+    "items": {
+      "sources": ["core_order_items"],
+      "key": "order_item_id",
+      "business_fields": ["order_item_id", "order_id", "product_id", "quantity", "unit_price", "line_discount", "line_total", "currency"],
+      "timestamps": [],
+      "money": ["unit_price", "line_discount", "line_total"]
+    },
+    "events": {
+      "sources": ["events"],
+      "key": "event_id",
+      "technical_fields": ["_source_key", "source_batch_id", "source_available_at", "run_id", "loaded_at", "quality_run_id"],
+      "required": ["delivery_id", "order_id", "occurred_at", "available_at"],
+      "timestamps": ["occurred_at", "available_at"],
+      "money": []
+    }
+  },
+  "rules": [
+    {"rule_id": "Q01", "entity": "export", "severity": "BLOCK",
+     "condition": "All 7 JSON files listed in manifest.json exist; SHA-256 and row counts match the manifest (fixture: number of events equals expected_event_rows).",
+     "reason_codes": ["EXPORT_FILE_MISSING", "EXPORT_CHECKSUM_MISMATCH", "EXPORT_COUNT_MISMATCH", "EXPORT_UNEXPECTED_FILE"]},
+    {"rule_id": "Q02", "entity": "orders, items, events", "severity": "REJECT",
+     "condition": "Required identifiers are non-empty strings; order_id, order_item_id and event_id are strings, not numbers.",
+     "reason_codes": ["MISSING_ID", "ID_NOT_STRING"]},
+    {"rule_id": "Q03", "entity": "orders, items, events", "severity": "REJECT",
+     "condition": "Timestamps parse as ISO 8601 with an offset or Z; money is a finite decimal string with at most 2 decimal places (not a JSON float); quantity is an integer > 0.",
+     "reason_codes": ["INVALID_TIMESTAMP", "INVALID_MONEY", "INVALID_QUANTITY"]},
+    {"rule_id": "Q04", "entity": "orders, items", "severity": "REJECT",
+     "condition": "currency in allowed.currency; amounts >= 0; order_status in allowed.order_status.",
+     "reason_codes": ["INVALID_CURRENCY", "NEGATIVE_AMOUNT", "INVALID_STATUS"]},
+    {"rule_id": "Q05", "entity": "orders, items, events", "severity": "DUPLICATE",
+     "condition": "Same key and identical normalized business fields: the first copy by (source_name, source_row_no) is kept, the others are marked duplicate.",
+     "reason_codes": ["DUPLICATE_OF_ACCEPTED"]},
+    {"rule_id": "Q06", "entity": "orders, items, events", "severity": "REJECT",
+     "condition": "Same key with different normalized business fields and no trusted version: the whole group is rejected.",
+     "reason_codes": ["KEY_CONFLICT"]},
+    {"rule_id": "Q07", "entity": "orders, items, events", "severity": "REJECT",
+     "condition": "orders -> core customers and merchants; items -> accepted orders and core products; events -> accepted orders. A rejected parent gives PARENT_REJECTED.",
+     "reason_codes": ["CUSTOMER_NOT_FOUND", "MERCHANT_NOT_FOUND", "ORDER_NOT_FOUND", "PRODUCT_NOT_FOUND", "PARENT_REJECTED"]},
+    {"rule_id": "Q08", "entity": "events", "severity": "REJECT",
+     "condition": "payload_version = 1; event_type in allowed.event_type; delivery_id, occurred_at, available_at are present.",
+     "reason_codes": ["PAYLOAD_VERSION_NOT_SUPPORTED", "EVENT_TYPE_NOT_ALLOWED", "MISSING_REQUIRED_FIELD"]},
+    {"rule_id": "Q09", "entity": "orders", "severity": "WARN",
+     "condition": "abs(total_amount - (subtotal_amount + delivery_fee - discount_amount)) > amount_tolerance for an accepted order. Source amounts are not rewritten.",
+     "reason_codes": ["TOTAL_MISMATCH"]},
+    {"rule_id": "Q10", "entity": "events", "severity": "WARN",
+     "condition": "reference_time - max(available_at of accepted events) > freshness_days. Training threshold, not a universal SLA.",
+     "reason_codes": ["STALE_SOURCE"]}
+  ],
+  "run_status": {
+    "BLOCKED": "Any BLOCK rule fails, or a non-empty entity has no accepted key. validated is not changed.",
+    "FAILED": "Program or database error. The transaction is rolled back; validated keeps the previous snapshot.",
+    "WARN": "No BLOCK; at least one WARN rule fired. Data is published.",
+    "PASS": "No BLOCK and no WARN. Data is published."
+  }
+}
