@@ -1,0 +1,18 @@
+$ psql -X -v ON_ERROR_STOP=1 -f sql/lab07/01_staging_check.sql
+          source           | source_rows | staging_rows | key_differences 
+---------------------------+-------------+--------------+-----------------
+ dwh.fact_orders           |        6416 |         6416 |               0
+ dwh.fact_order_items      |       14027 |        14027 |               0
+ validated.delivery_events |        2208 |         2208 |               0
+(3 rows)
+
+        model        | rows 
+---------------------+------
+ int_orders          | 6416
+ int_items_by_order  | 5994
+ int_delivery_times  |  392
+ mart_orders_daily   | 4161
+ mart_delivery_daily |  199
+(5 rows)
+
+exit=0

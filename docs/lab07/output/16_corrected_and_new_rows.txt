@@ -1,0 +1,15 @@
+$ psql -X -v ON_ERROR_STOP=1 -c "SELECT b.order_id, b.currency, b.subtotal_amount AS subtotal_before, r.subtotal_amount AS subtotal_after, b.total_amount AS total_before, r.total_amount AS total_after, b.warehouse_modified_at AS modified_before, r.warehouse_modified_at AS modified_after FROM lab07_check.baseline b JOIN lab07_check_result.int_orders r USING (order_id) ORDER BY order_id" -c "SELECT order_id, currency, total_amount, created_at, date_key, warehouse_modified_at FROM lab07_check_result.int_orders WHERE order_id LIKE '%__LAB07%' ORDER BY order_id"
+   order_id   | currency | subtotal_before | subtotal_after | total_before | total_after |    modified_before     |     modified_after     
+--------------+----------+-----------------+----------------+--------------+-------------+------------------------+------------------------
+ S08-O0000001 | UAH      |          196.55 |         201.55 |       263.11 |      268.11 | 2026-09-08 08:00:00+00 | 2026-10-01 10:00:00+00
+ S08-O0000002 | UAH      |         1361.31 |        1361.31 |      1317.46 |     1317.46 | 2026-09-08 08:00:00+00 | 2026-09-08 08:00:00+00
+ S08-O0000003 | UAH      |          671.21 |         671.21 |       761.30 |      761.30 | 2026-09-08 08:00:00+00 | 2026-09-08 08:00:00+00
+(3 rows)
+
+         order_id         | currency | total_amount |       created_at       |  date_key  | warehouse_modified_at  
+--------------------------+----------+--------------+------------------------+------------+------------------------
+ S08-O0000001__LAB07_LATE | UAH      |       263.11 | 2025-08-31 11:47:50+00 | 2025-08-31 | 2026-10-01 10:00:00+00
+ S08-O0000001__LAB07_NEW  | UAH      |       263.11 | 2025-09-02 11:47:50+00 | 2025-09-02 | 2026-10-01 10:00:00+00
+(2 rows)
+
+exit=0

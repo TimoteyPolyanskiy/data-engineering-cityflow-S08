@@ -1,0 +1,16 @@
+$ .venv-dbt/bin/dbt test --project-dir dbt --profiles-dir dbt --target check --select valid_int_orders_currency
+03:10:10  Running with dbt=1.10.13
+03:10:10  Registered adapter: postgres=1.10.0
+03:10:11  Found 8 models, 38 data tests, 7 sources, 477 macros, 3 unit tests
+03:10:11  
+03:10:11  Concurrency: 1 threads (target='check')
+03:10:11  
+03:10:11  1 of 1 START test valid_int_orders_currency .................................... [RUN]
+03:10:11  1 of 1 PASS valid_int_orders_currency .......................................... [PASS in 0.04s]
+03:10:11  
+03:10:11  Finished running 1 test in 0 hours 0 minutes and 0.11 seconds (0.11s).
+03:10:11  
+03:10:11  Completed successfully
+03:10:11  
+03:10:11  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=1
+exit=0

@@ -1,0 +1,10 @@
+$ .venv-dbt/bin/dbt docs generate --project-dir dbt --profiles-dir dbt
+03:11:32  Running with dbt=1.10.13
+03:11:32  Registered adapter: postgres=1.10.0
+03:11:32  Found 8 models, 38 data tests, 7 sources, 477 macros, 3 unit tests
+03:11:32  
+03:11:32  Concurrency: 1 threads (target='dev')
+03:11:32  
+03:11:33  Building catalog
+03:11:33  Catalog written to dbt/target/catalog.json
+exit=0

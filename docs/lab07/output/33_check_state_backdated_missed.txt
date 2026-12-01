@@ -1,0 +1,17 @@
+$ psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql
+ source_rows | target_rows 
+-------------+-------------
+           5 |           5
+(1 row)
+
+ difference  |   order_id   | customer_key | merchant_key |  date_key  |       created_at       |    order_status    | currency | subtotal_amount | delivery_fee | discount_amount | total_amount | warehouse_modified_at  
+-------------+--------------+--------------+--------------+------------+------------------------+--------------------+----------+-----------------+--------------+-----------------+--------------+------------------------
+ source_only | S08-O0000002 |           83 |           23 | 2025-09-01 | 2025-09-01 12:22:06+00 | partially_refunded | UAH      |         1361.31 |        92.28 |          136.13 |      1318.46 | 2026-09-30 00:00:00+00
+ target_only | S08-O0000002 |           83 |           23 | 2025-09-01 | 2025-09-01 12:22:06+00 | partially_refunded | UAH      |         1361.31 |        92.28 |          136.13 |      1317.46 | 2026-09-08 08:00:00+00
+(2 rows)
+
+ order_id | copies 
+----------+--------
+(0 rows)
+
+exit=0

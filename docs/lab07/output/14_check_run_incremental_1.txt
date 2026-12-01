@@ -1,0 +1,18 @@
+$ .venv-dbt/bin/dbt run --project-dir dbt --profiles-dir dbt --target check --select +int_orders
+03:09:35  Running with dbt=1.10.13
+03:09:36  Registered adapter: postgres=1.10.0
+03:09:36  Found 8 models, 38 data tests, 7 sources, 477 macros, 3 unit tests
+03:09:36  
+03:09:36  Concurrency: 1 threads (target='check')
+03:09:36  
+03:09:36  1 of 2 START sql view model lab07_check_result.stg_orders ...................... [RUN]
+03:09:36  1 of 2 OK created sql view model lab07_check_result.stg_orders ................. [CREATE VIEW in 0.08s]
+03:09:36  2 of 2 START sql incremental model lab07_check_result.int_orders ............... [RUN]
+03:09:36  2 of 2 OK created sql incremental model lab07_check_result.int_orders .......... [INSERT 0 5 in 0.09s]
+03:09:36  
+03:09:36  Finished running 1 incremental model, 1 view model in 0 hours 0 minutes and 0.27 seconds (0.27s).
+03:09:36  
+03:09:36  Completed successfully
+03:09:36  
+03:09:36  Done. PASS=2 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=2
+exit=0

@@ -1,0 +1,21 @@
+$ .venv-dbt/bin/dbt test --project-dir dbt --profiles-dir dbt --target check --select valid_int_orders_currency
+03:10:00  Running with dbt=1.10.13
+03:10:00  Registered adapter: postgres=1.10.0
+03:10:01  Found 8 models, 38 data tests, 7 sources, 477 macros, 3 unit tests
+03:10:01  
+03:10:01  Concurrency: 1 threads (target='check')
+03:10:01  
+03:10:01  1 of 1 START test valid_int_orders_currency .................................... [RUN]
+03:10:01  1 of 1 FAIL 1 valid_int_orders_currency ........................................ [FAIL 1 in 0.03s]
+03:10:01  
+03:10:01  Finished running 1 test in 0 hours 0 minutes and 0.09 seconds (0.09s).
+03:10:01  
+03:10:01  Completed with 1 error, 0 partial successes, and 0 warnings:
+03:10:01  
+03:10:01  Failure in test valid_int_orders_currency (models/schema.yml)
+03:10:01    Got 1 result, configured to fail if != 0
+03:10:01  
+03:10:01    compiled code at target/compiled/cityflow/models/schema.yml/valid_int_orders_currency.sql
+03:10:01  
+03:10:01  Done. PASS=0 WARN=0 ERROR=1 SKIP=0 NO-OP=0 TOTAL=1
+exit=1

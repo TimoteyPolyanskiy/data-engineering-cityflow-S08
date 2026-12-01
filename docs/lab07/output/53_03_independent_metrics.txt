@@ -1,0 +1,22 @@
+$ psql -X -v ON_ERROR_STOP=1 -f sql/lab07/03_independent_metrics.sql
+                  metric                   | source_value | mart_value 
+-------------------------------------------+--------------+------------
+ known_units of delivered orders           |        14329 |      14329
+ delivered orders without items            |          326 |        326
+ all delivery_id                           |          392 |        392
+ deliveries with a valid pair of times     |          184 |        184
+ deliveries with a missing or invalid pair |          208 |        208
+ total measured minutes (2 decimals)       |      7776.00 |    7776.00
+(6 rows)
+
+ no_pickup | no_delivered | no_both | delivered_before_pickup 
+-----------+--------------+---------+-------------------------
+       152 |          149 |      93 |                       0
+(1 row)
+
+ rows_without_measurement | null_avg_zero_total 
+--------------------------+---------------------
+                       83 |                  83
+(1 row)
+
+exit=0

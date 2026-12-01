@@ -1,0 +1,20 @@
+$ psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql && psql -X -v ON_ERROR_STOP=1 -c "SELECT md5(string_agg(t::text, '|' ORDER BY order_id)) AS int_orders_md5 FROM lab07_check_result.int_orders t"
+ source_rows | target_rows 
+-------------+-------------
+           3 |           3
+(1 row)
+
+ difference | order_id | customer_key | merchant_key | date_key | created_at | order_status | currency | subtotal_amount | delivery_fee | discount_amount | total_amount | warehouse_modified_at 
+------------+----------+--------------+--------------+----------+------------+--------------+----------+-----------------+--------------+-----------------+--------------+-----------------------
+(0 rows)
+
+ order_id | copies 
+----------+--------
+(0 rows)
+
+          int_orders_md5          
+----------------------------------
+ bc1fdac78b8507d89e84c3a4c6daaae9
+(1 row)
+
+exit=0

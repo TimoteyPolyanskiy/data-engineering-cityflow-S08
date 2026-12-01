@@ -1,0 +1,38 @@
+$ psql -X -v ON_ERROR_STOP=1 -f sql/lab07/04_examples.sql
+ groups_with_itemless | mixed_groups 
+----------------------+--------------
+                  179 |            0
+(1 row)
+
+   order_id   | total_amount | currency | known_units | no_items 
+--------------+--------------+----------+-------------+----------
+ S08-O0001142 |       208.14 | UAH      |           0 | t
+(1 row)
+
+ report_date | merchant_key | merchant_name | currency | order_count | order_amount | avg_order_amount | known_units | orders_without_items 
+-------------+--------------+---------------+----------+-------------+--------------+------------------+-------------+----------------------
+ 2025-11-10  |            6 | Well Care 06  | UAH      |           1 |       208.14 |           208.14 |           0 |                    1
+(1 row)
+
+ report_date | merchant_key |  merchant_name  | currency | order_count | order_amount | avg_order_amount | known_units | orders_without_items 
+-------------+--------------+-----------------+----------+-------------+--------------+------------------+-------------+----------------------
+ 2025-11-15  |           32 | Golden House 32 | UAH      |           5 |      3695.95 |           739.19 |          11 |                    0
+(1 row)
+
+     kind     | delivery_id  |   order_id   |      picked_up_at      |      delivered_at      |  duration_minutes   | has_valid_duration 
+--------------+--------------+--------------+------------------------+------------------------+---------------------+--------------------
+ measured     | S08-D0006001 | S08-O0006001 | 2026-09-01 11:05:00+00 | 2026-09-01 11:24:00+00 | 19.0000000000000000 | t
+ not measured | S08-D0006169 | S08-O0006169 |                        | 2026-09-04 13:52:18+00 |                     | f
+(2 rows)
+
+ report_date | merchant_key | merchant_name  | currency | delivery_count | measured_count | missing_duration_count | total_duration_minutes | avg_duration_minutes 
+-------------+--------------+----------------+----------+----------------+----------------+------------------------+------------------------+----------------------
+ 2026-09-01  |            2 | Craft Point 02 | UAH      |              3 |              2 |                      1 |    80.0000000000000000 |  40.0000000000000000
+(1 row)
+
+ deliveries | measured | missing | total_minutes | avg_minutes 
+------------+----------+---------+---------------+-------------
+        392 |      184 |     208 |       7776.00 |       42.26
+(1 row)
+
+exit=0
