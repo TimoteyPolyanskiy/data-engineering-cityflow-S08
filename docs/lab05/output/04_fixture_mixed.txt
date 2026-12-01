@@ -1,0 +1,12 @@
+run_id: 3dec50c1-f31b-4ff7-82d6-09d17c255793
+scope: test  status: PASS
+entity    input accepted rejected duplicate  balance
+events       30       23        6         1  OK
+  Q02 REJECT    failed=1
+  Q03 REJECT    failed=1
+  Q05 DUPLICATE failed=1
+  Q06 REJECT    failed=2
+  Q07 REJECT    failed=1
+  Q08 REJECT    failed=1
+published to validated: no
+report: runtime/quality_reports/3dec50c1-f31b-4ff7-82d6-09d17c255793.json

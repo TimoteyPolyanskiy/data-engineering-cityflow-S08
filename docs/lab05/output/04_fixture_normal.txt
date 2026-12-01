@@ -1,0 +1,6 @@
+run_id: 8213589c-8b48-4ee7-98fd-ce3a40a08e9e
+scope: test  status: PASS
+entity    input accepted rejected duplicate  balance
+events       24       24        0         0  OK
+published to validated: no
+report: runtime/quality_reports/8213589c-8b48-4ee7-98fd-ce3a40a08e9e.json

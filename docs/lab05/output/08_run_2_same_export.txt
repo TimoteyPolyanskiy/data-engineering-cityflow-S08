@@ -1,0 +1,13 @@
+run_id: 533552e6-89af-411a-9f9a-f95e5e918469
+scope: project  status: WARN
+entity    input accepted rejected duplicate  balance
+orders     6416     6416        0         0  OK
+items     14027    14027        0         0  OK
+events     4064     2208     1856         0  OK
+  Q07 REJECT    failed=667
+  Q08 REJECT    failed=1200
+  Q09 WARN      failed=1
+accepted orders total_amount by currency: EUR 359.02, UAH 3876401.31, USD 610.05
+validated.orders total_amount by currency: EUR 359.02, UAH 3876401.31, USD 610.05
+published to validated: yes
+report: runtime/quality_reports/533552e6-89af-411a-9f9a-f95e5e918469.json

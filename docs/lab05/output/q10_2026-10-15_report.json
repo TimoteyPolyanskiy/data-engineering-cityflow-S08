@@ -1,0 +1,132 @@
+{
+  "run_id": "bdfff217-36ec-4d6f-a402-9703692faf98",
+  "student_id": "S08",
+  "scope": "dry_run",
+  "input": "runtime/source_02",
+  "reference_time": "2026-10-15T08:00:00+00:00",
+  "contract_version": "cityflow_v1",
+  "counts": {
+    "orders": {
+      "accepted": 6416,
+      "rejected": 0,
+      "duplicate": 0,
+      "input": 6416
+    },
+    "items": {
+      "accepted": 14027,
+      "rejected": 0,
+      "duplicate": 0,
+      "input": 14027
+    },
+    "events": {
+      "accepted": 2208,
+      "rejected": 1856,
+      "duplicate": 0,
+      "input": 4064
+    }
+  },
+  "rule_results": [
+    {
+      "rule_id": "Q01",
+      "severity": "BLOCK",
+      "failed_count": 0,
+      "details": {
+        "problems": []
+      }
+    },
+    {
+      "rule_id": "Q02",
+      "severity": "REJECT",
+      "failed_count": 0,
+      "details": {
+        "reason_counts": {}
+      }
+    },
+    {
+      "rule_id": "Q03",
+      "severity": "REJECT",
+      "failed_count": 0,
+      "details": {
+        "reason_counts": {}
+      }
+    },
+    {
+      "rule_id": "Q04",
+      "severity": "REJECT",
+      "failed_count": 0,
+      "details": {
+        "reason_counts": {}
+      }
+    },
+    {
+      "rule_id": "Q05",
+      "severity": "DUPLICATE",
+      "failed_count": 0,
+      "details": {
+        "reason_counts": {}
+      }
+    },
+    {
+      "rule_id": "Q06",
+      "severity": "REJECT",
+      "failed_count": 0,
+      "details": {
+        "reason_counts": {}
+      }
+    },
+    {
+      "rule_id": "Q07",
+      "severity": "REJECT",
+      "failed_count": 667,
+      "details": {
+        "reason_counts": {
+          "ORDER_NOT_FOUND": 667
+        }
+      }
+    },
+    {
+      "rule_id": "Q08",
+      "severity": "REJECT",
+      "failed_count": 1200,
+      "details": {
+        "reason_counts": {
+          "EVENT_TYPE_NOT_ALLOWED": 36,
+          "PAYLOAD_VERSION_NOT_SUPPORTED": 1172
+        }
+      }
+    },
+    {
+      "rule_id": "Q09",
+      "severity": "WARN",
+      "failed_count": 1,
+      "details": {
+        "orders": [
+          {
+            "order_id": "S08-O0001712",
+            "total_amount": "712.05",
+            "computed": "574.88"
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "Q10",
+      "severity": "WARN",
+      "failed_count": 1,
+      "details": {
+        "reference_time": "2026-10-15T08:00:00+00:00",
+        "max_available_at": "2026-09-07T23:39:12+00:00",
+        "lag_hours": 896.35,
+        "threshold_days": 10
+      }
+    }
+  ],
+  "accepted_sums": {
+    "EUR": "359.02",
+    "UAH": "3876401.31",
+    "USD": "610.05"
+  },
+  "status": "WARN",
+  "published": false,
+  "validated_sums": {}
+}
