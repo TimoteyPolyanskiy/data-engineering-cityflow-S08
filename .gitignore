@@ -25,3 +25,11 @@ api_keys.json
 
 # Lab 5: exports from the DB (full data) stay local
 runtime/
+
+# Lab 7: dbt environment, local profile and dbt artefacts
+.venv-dbt/
+dbt/profiles.yml
+dbt/target/
+dbt/logs/
+logs/
+dbt/.user.yml
