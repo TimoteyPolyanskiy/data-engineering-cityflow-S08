@@ -1,0 +1,39 @@
+== Type 1: products S08-P000011 (price) and S08-P000087 (price + is_active) from products_delta
+ product_key | product_id  | product_name | unit_price_uah | is_active |   source_version_at    
+-------------+-------------+--------------+----------------+-----------+------------------------
+          11 | S08-P000011 | Greek Salad  |         268.10 | t         | 2026-09-23 08:00:00+00
+          86 | S08-P000087 | Rice Bowl    |         116.89 | f         | 2026-09-24 22:00:00+00
+
+== historical sales of S08-P000011 keep their own unit_price / line_total
+ items | min_unit_price | max_unit_price | line_total_uah 
+-------+----------------+----------------+----------------
+    97 |           5.62 |         246.99 |       27386.46
+
+== Type 2: history of customer S08-C000515
+ customer_key | customer_id |  city  |       valid_from       |        valid_to        | is_current 
+--------------+-------------+--------+------------------------+------------------------+------------
+            8 | S08-C000515 | Kyiv   | -infinity              | 2026-09-24 10:00:00+00 | f
+          804 | S08-C000515 | Dnipro | 2026-09-24 10:00:00+00 |                        | t
+
+== three boundary moments (SELECT with VALUES, no invented orders)
+           moment           |              ts               | expected | found_city | found_version | ok 
+----------------------------+-------------------------------+----------+------------+---------------+----
+ updated_at - 1 microsecond | 2026-09-24 09:59:59.999999+00 | old      | Kyiv       | old           | t
+ exactly updated_at         | 2026-09-24 10:00:00+00        | new      | Dnipro     | new           | t
+ later than updated_at      | 2026-10-01 12:00:00+00        | new      | Dnipro     | new           | t
+
+== customers with more than one version
+ customer_id | versions |     cities      |     current_since      
+-------------+----------+-----------------+------------------------
+ S08-C000245 |        2 | Kyiv -> Dnipro  | 2026-09-24 16:00:00+00
+ S08-C000306 |        2 | Dnipro -> Kyiv  | 2026-09-24 00:00:00+00
+ S08-C000486 |        2 | Kyiv -> Lviv    | 2026-09-24 17:00:00+00
+ S08-C000515 |        2 | Kyiv -> Dnipro  | 2026-09-24 10:00:00+00
+ S08-C000617 |        2 | Dnipro -> Odesa | 2026-09-23 04:00:00+00
+ S08-C000742 |        2 | Dnipro -> Lviv  | 2026-09-23 21:00:00+00
+
+== orders of these customers after the change (facts that would use the new version)
+ orders_after_change 
+---------------------
+                   0
+

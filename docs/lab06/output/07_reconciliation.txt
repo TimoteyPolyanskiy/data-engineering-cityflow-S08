@@ -1,0 +1,28 @@
+== keys: EXCEPT ALL in both directions (all must be 0)
+            check_name            | rows 
+----------------------------------+------
+ orders: validated EXCEPT ALL dwh |    0
+ orders: dwh EXCEPT ALL validated |    0
+ items: validated EXCEPT ALL dwh  |    0
+ items: dwh EXCEPT ALL validated  |    0
+
+== counts
+ validated_orders | fact_orders | validated_items | fact_items | orders_without_items 
+------------------+-------------+-----------------+------------+----------------------
+             6416 |        6416 |           14027 |      14027 |                  422
+
+== sums per currency: total_amount and line_total are reconciled separately
+        measure         | currency | validated  |    dwh     | diff 
+------------------------+----------+------------+------------+------
+ order_items.line_total | EUR      |     305.42 |     305.42 | 0.00
+ order_items.line_total | UAH      | 3179134.01 | 3179134.01 | 0.00
+ order_items.line_total | USD      |     511.46 |     511.46 | 0.00
+ orders.total_amount    | EUR      |     359.02 |     359.02 | 0.00
+ orders.total_amount    | UAH      | 3876401.31 | 3876401.31 | 0.00
+ orders.total_amount    | USD      |     610.05 |     610.05 | 0.00
+
+== every fact has exactly one customer version valid at created_at
+ orders_checked | not_exactly_one 
+----------------+-----------------
+           6416 |               0
+

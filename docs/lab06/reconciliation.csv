@@ -1,0 +1,13 @@
+section,item,currency,source_value,dwh_value,difference
+counts,order_items,,14027,14027,0
+counts,orders,,6416,6416,0
+keys,items: dwh EXCEPT ALL validated,,,,0
+keys,items: validated EXCEPT ALL dwh,,,,0
+keys,orders: dwh EXCEPT ALL validated,,,,0
+keys,orders: validated EXCEPT ALL dwh,,,,0
+sums,order_items.line_total,EUR,305.42,305.42,0.00
+sums,order_items.line_total,UAH,3179134.01,3179134.01,0.00
+sums,order_items.line_total,USD,511.46,511.46,0.00
+sums,orders.total_amount,EUR,359.02,359.02,0.00
+sums,orders.total_amount,UAH,3876401.31,3876401.31,0.00
+sums,orders.total_amount,USD,610.05,610.05,0.00
