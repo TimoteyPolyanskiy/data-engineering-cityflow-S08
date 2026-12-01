@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.7.0 -- /home/tim/uni/sem_1/data-engineering-cityflow-S08/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/tim/uni/sem_1/data-engineering-cityflow-S08
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 13 items
+
+tests/lab06/test_scd_planning.py::test_changed_city_closes_old_and_opens_new_version PASSED [  7%]
+tests/lab06/test_scd_planning.py::test_unchanged_city_creates_no_version PASSED [ 15%]
+tests/lab06/test_scd_planning.py::test_repeat_of_applied_change_does_nothing PASSED [ 23%]
+tests/lab06/test_scd_planning.py::test_conflict_under_same_version_is_an_error PASSED [ 30%]
+tests/lab06/test_scd_planning.py::test_unknown_id_and_older_change_are_deferred PASSED [ 38%]
+tests/lab06/test_scd_planning.py::test_changes_are_applied_in_updated_at_order_not_file_order PASSED [ 46%]
+tests/lab06/test_scd_planning.py::test_unknown_city_is_kept_as_null PASSED [ 53%]
+tests/lab06/test_scd_planning.py::test_updated_at_without_offset_is_rejected PASSED [ 61%]
+tests/lab06/test_scd_planning.py::test_newer_price_overwrites_and_sets_version PASSED [ 69%]
+tests/lab06/test_scd_planning.py::test_repeat_of_same_version_is_no_op_and_older_version_is_stale PASSED [ 76%]
+tests/lab06/test_scd_planning.py::test_unmatched_product_is_listed_not_created PASSED [ 84%]
+tests/lab06/test_scd_planning.py::test_same_version_with_other_values_is_conflict PASSED [ 92%]
+tests/lab06/test_scd_planning.py::test_s08_delta_files_parse PASSED      [100%]
+
+============================== 13 passed in 0.02s ==============================

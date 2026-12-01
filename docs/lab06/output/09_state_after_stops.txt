@@ -1,0 +1,30 @@
+== counts
+ fact_orders | fact_order_items | customer_versions | current_customers | merchants | products | dates |       date_range       
+-------------+------------------+-------------------+-------------------+-----------+----------+-------+------------------------
+        6416 |            14027 |               806 |               800 |        42 |      531 |   373 | 2025-09-01..2026-09-08
+
+== sums by currency (two separate measures)
+           measure           | currency | rows  |   amount   
+-----------------------------+----------+-------+------------
+ fact_order_items.line_total | EUR      |    71 |     305.42
+ fact_order_items.line_total | UAH      | 13869 | 3179134.01
+ fact_order_items.line_total | USD      |    87 |     511.46
+ fact_orders.total_amount    | EUR      |    33 |     359.02
+ fact_orders.total_amount    | UAH      |  6340 | 3876401.31
+ fact_orders.total_amount    | USD      |    43 |     610.05
+
+== business key -> surrogate key mappings and fact fingerprints (md5)
+               what               |               md5                
+----------------------------------+----------------------------------
+ customer (id, valid_from) -> key | 9452adadd2ea07141ce862d543abde46
+ merchant id -> key               | 75c282ab227917909840633b9ab296b1
+ product id -> key                | 3d50f50e1d13814973a5a4c24fac9802
+ product attributes               | 539db3097c5c4873aabd9ca88056f353
+ fact_orders (all columns)        | 462dc65b6739313f613db5ace1517273
+ fact_order_items (all columns)   | daf1b443c23ebfd90de6cfbb107ebd53
+
+== warehouse_modified_at of facts
+     warehouse_modified_at     | fact_orders 
+-------------------------------+-------------
+ 2026-12-01 02:56:28.677412+00 |        6416
+

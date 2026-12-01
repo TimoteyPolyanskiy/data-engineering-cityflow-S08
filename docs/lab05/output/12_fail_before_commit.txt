@@ -1,0 +1,12 @@
+run_id: e468bcb8-2049-4d25-b2d1-af1ea42408a3
+scope: project  status: FAILED  error_code: INJECTED_BEFORE_COMMIT
+entity    input accepted rejected duplicate  balance
+orders     6416     6416        0         0  OK
+items     14027    14027        0         0  OK
+events     4064     2208     1856         0  OK
+  Q07 REJECT    failed=667
+  Q08 REJECT    failed=1200
+  Q09 WARN      failed=1
+accepted orders total_amount by currency: EUR 359.02, UAH 3876401.31, USD 610.05
+published to validated: no
+report: runtime/quality_reports/e468bcb8-2049-4d25-b2d1-af1ea42408a3.json

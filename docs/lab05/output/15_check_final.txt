@@ -1,0 +1,67 @@
+== 1. Run journal (oldest first)
+                run_id                |  scope  | status  |       error_code       |  ref_date  | decisions | quarantined 
+--------------------------------------+---------+---------+------------------------+------------+-----------+-------------
+ 0678ba8f-f8d8-4e1d-9b29-d5afc3af1d4e | dry_run | WARN    |                        | 2026-09-08 |     24507 |        1856
+ 8213589c-8b48-4ee7-98fd-ce3a40a08e9e | test    | PASS    |                        | 2026-09-08 |        24 |           0
+ 3dec50c1-f31b-4ff7-82d6-09d17c255793 | test    | PASS    |                        | 2026-09-08 |        30 |           6
+ 3206abe4-b49d-46d5-b875-1b760cfa28b7 | test    | BLOCKED | Q01_EXPORT_INCOMPLETE  | 2026-09-08 |         0 |           0
+ 39ba81dd-33a2-4406-bc10-de91762e5cfc | project | WARN    |                        | 2026-09-08 |     24507 |        1856
+ 533552e6-89af-411a-9f9a-f95e5e918469 | project | WARN    |                        | 2026-09-08 |     24507 |        1856
+ 9ee50afb-ba49-4729-9440-df213bb61758 | project | WARN    |                        | 2026-09-08 |     24507 |        1856
+ 125b7869-dd1f-4743-abfb-2f5b5c28c046 | project | BLOCKED | Q01_EXPORT_INCOMPLETE  | 2026-09-08 |         0 |           0
+ e468bcb8-2049-4d25-b2d1-af1ea42408a3 | project | FAILED  | INJECTED_BEFORE_COMMIT | 2026-09-08 |         0 |           0
+ 251a8486-50b3-400e-b37b-30dd661ef317 | project | WARN    |                        | 2026-09-08 |     24507 |        1856
+ b82f48fc-9431-41aa-b615-611258a5c98d | project | BLOCKED | Q01_EXPORT_INCOMPLETE  | 2026-09-08 |         0 |           0
+ bba336bb-dc74-4c79-b4ed-e3e7aeec231f | test    | BLOCKED | Q01_EXPORT_INCOMPLETE  | 2026-09-08 |         0 |           0
+ adb65899-c7b9-4a8a-9b97-e623d2b54c74 | dry_run | WARN    |                        | 2026-09-08 |     24507 |        1856
+ bdfff217-36ec-4d6f-a402-9703692faf98 | dry_run | WARN    |                        | 2026-10-15 |     24507 |        1856
+
+== 2. Balance of the published run: input (from manifest) = accepted + rejected + duplicate
+ entity | input | accepted | rejected | duplicate | balanced 
+--------+-------+----------+----------+-----------+----------
+ events |  4064 |     2208 |     1856 |         0 | t
+ items  | 14027 |    14027 |        0 |         0 | t
+ orders |  6416 |     6416 |        0 |         0 | t
+
+== 3. Quarantine = rejected for every run that stored decisions
+                run_id                |  scope  | rejected | quarantined 
+--------------------------------------+---------+----------+-------------
+ 0678ba8f-f8d8-4e1d-9b29-d5afc3af1d4e | dry_run |     1856 |        1856
+ 8213589c-8b48-4ee7-98fd-ce3a40a08e9e | test    |        0 |           0
+ 3dec50c1-f31b-4ff7-82d6-09d17c255793 | test    |        6 |           6
+ 39ba81dd-33a2-4406-bc10-de91762e5cfc | project |     1856 |        1856
+ 533552e6-89af-411a-9f9a-f95e5e918469 | project |     1856 |        1856
+ 9ee50afb-ba49-4729-9440-df213bb61758 | project |     1856 |        1856
+ 251a8486-50b3-400e-b37b-30dd661ef317 | project |     1856 |        1856
+ adb65899-c7b9-4a8a-9b97-e623d2b54c74 | dry_run |     1856 |        1856
+ bdfff217-36ec-4d6f-a402-9703692faf98 | dry_run |     1856 |        1856
+
+== 4. validated: rows, one quality_run_id per table, children of rejected/missing orders
+   table_name    | rows  | run_ids 
+-----------------+-------+---------
+ delivery_events |  2208 |       1
+ orders          |  6416 |       1
+ order_items     | 14027 |       1
+
+ items_of_rejected_orders | events_of_rejected_orders | events_without_order 
+--------------------------+---------------------------+----------------------
+                        0 |                         0 |                    0
+
+== 5. Money by currency: validated.orders vs accepted source orders (core + lab 4 slice)
+ currency | orders | validated_sum | source_sum | equal 
+----------+--------+---------------+------------+-------
+ EUR      |     33 |        359.02 |     359.02 | t
+ UAH      |   6340 |    3876401.31 | 3876401.31 | t
+ USD      |     43 |        610.05 |     610.05 | t
+
+== 6. Business fingerprint of validated (quality_run_id excluded): equal after every rerun
+   table_name    |               md5                
+-----------------+----------------------------------
+ delivery_events | 3abbfe2e1d8eb4281587187078aa1ffb
+ order_items     | 5e9c14db127147c9e6aecb2d0872d89b
+ orders          | c8bc751f8357bd06e8b325904ca84321
+
+       validated_quality_run_id       
+--------------------------------------
+ 251a8486-50b3-400e-b37b-30dd661ef317
+

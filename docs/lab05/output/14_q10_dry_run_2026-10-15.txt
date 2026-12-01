@@ -1,0 +1,14 @@
+run_id: bdfff217-36ec-4d6f-a402-9703692faf98
+scope: dry_run  status: WARN
+entity    input accepted rejected duplicate  balance
+orders     6416     6416        0         0  OK
+items     14027    14027        0         0  OK
+events     4064     2208     1856         0  OK
+  Q07 REJECT    failed=667
+  Q08 REJECT    failed=1200
+  Q09 WARN      failed=1
+  Q10 WARN      failed=1
+      max(available_at) 2026-09-07T23:39:12+00:00, lag 896.35 h > 10 days
+accepted orders total_amount by currency: EUR 359.02, UAH 3876401.31, USD 610.05
+published to validated: no
+report: runtime/quality_reports/bdfff217-36ec-4d6f-a402-9703692faf98.json
