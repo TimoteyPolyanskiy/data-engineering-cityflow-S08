@@ -1,0 +1,11 @@
+== 6. Business fingerprint of validated (quality_run_id excluded): equal after every rerun
+   table_name    |               md5                
+-----------------+----------------------------------
+ delivery_events | 3abbfe2e1d8eb4281587187078aa1ffb
+ order_items     | 5e9c14db127147c9e6aecb2d0872d89b
+ orders          | c8bc751f8357bd06e8b325904ca84321
+
+       validated_quality_run_id       
+--------------------------------------
+ 251a8486-50b3-400e-b37b-30dd661ef317
+

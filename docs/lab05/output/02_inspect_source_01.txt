@@ -1,0 +1,7 @@
+core_customers.json: 800 records; checksum OK
+core_merchants.json: 42 records; checksum OK
+core_products.json: 531 records; checksum OK
+core_orders.json: 5996 records; checksum OK
+core_order_items.json: 14027 records; checksum OK
+api_orders.json: 420 records; checksum OK
+events.json: 4064 records; checksum OK
