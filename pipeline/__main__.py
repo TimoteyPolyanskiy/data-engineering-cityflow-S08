@@ -1,9 +1,10 @@
 """CLI: python -m pipeline quality --student S08 --input runtime/source_01 --reference-time 2026-09-08T08:00:00Z
+     python -m pipeline warehouse --student S08 [--changes lab06/changes/S08]
 
 --input is an export directory (scope project: results are published to validated)
 or a fixture JSON file from lab05/test_data (scope test: nothing is published).
 --dry-run checks an export without publishing (scope dry_run).
-Exit codes: 0 PASS/WARN, 2 BLOCKED, 1 FAILED.
+Exit codes (quality): 0 PASS/WARN, 2 BLOCKED, 1 FAILED. Exit codes (warehouse): 0 loaded, 1 FAILED (rolled back).
 """
 
 from __future__ import annotations
@@ -145,6 +146,49 @@ def _finish(report: dict) -> int:
     return EXIT[report["status"]]
 
 
+def warehouse(args: argparse.Namespace) -> int:
+    dsn = os.environ.get("DATABASE_URL")
+    if not dsn:
+        print("Set DATABASE_URL in the terminal first (it is not read from .env).", file=sys.stderr)
+        return 1
+    import psycopg
+
+    from .warehouse import WarehouseError, run_warehouse
+
+    try:
+        with psycopg.connect(dsn, autocommit=True) as conn:
+            report = run_warehouse(conn, args.student, Path(args.changes) if args.changes else None)
+    except WarehouseError as exc:
+        print(f"FAILED (rolled back): {exc}")
+        return 1
+    except psycopg.Error as exc:  # do not echo the message: it may contain the host
+        print(f"FAILED (rolled back): database error {type(exc).__name__}")
+        return 1
+    report_dir = ROOT / "runtime" / "warehouse_reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    stamp = report["publish_time"].replace(":", "").replace("+", "_")
+    path = report_dir / f"warehouse_{stamp}.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    print(f"warehouse load OK (one transaction), publish_time {report['publish_time']}")
+    print("dimensions inserted: merchant {dim_merchant_inserted}, product {dim_product_inserted},"
+          " customer initial versions {dim_customer_initial_inserted}".format(**report))
+    if "customers_delta" in report:
+        c, p = report["customers_delta"], report["products_delta"]
+        print(f"customers_delta: rows {c['rows']}, new versions {c['new_version']}, unchanged {c['unchanged']},"
+              f" repeat {c['repeat']}, unknown {c['unknown_id']}, out of order {c['out_of_order']}")
+        print(f"products_delta: rows {p['rows']}, updated {p['updated']}, repeat {p['repeat']},"
+              f" unmatched {p['unmatched']}, stale {p['stale']}")
+    print("fact_orders: inserted {fact_orders_inserted}, updated {fact_orders_updated};"
+          " fact_order_items: inserted {fact_order_items_inserted}, updated {fact_order_items_updated}".format(**report))
+    r = report["reconciliation"]
+    print(f"keys EXCEPT ALL: orders {r['orders_missing_in_dwh']}/{r['orders_extra_in_dwh']},"
+          f" items {r['items_missing_in_dwh']}/{r['items_extra_in_dwh']}")
+    for row in r["sums"]:
+        print(f"  {row['measure']:<24} {row['currency']}  source {row['source']:>12}  dwh {row['dwh']:>12}")
+    print(f"report: {path.relative_to(ROOT)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -155,8 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--contract", default=str(rules.CONTRACT_PATH))
     q.add_argument("--dry-run", action="store_true", help="check an export without publishing")
     q.add_argument("--fail-before-commit", action="store_true", help="demo: raise right before COMMIT")
+    w = sub.add_parser("warehouse", help="load dwh dimensions and facts; --changes applies SCD Type 1/2")
+    w.add_argument("--student", required=True, choices=[f"S{i:02d}" for i in range(1, 11)])
+    w.add_argument("--changes", help="directory with customers_delta.csv and products_delta.csv")
     args = parser.parse_args(argv)
-    return quality(args)
+    return quality(args) if args.command == "quality" else warehouse(args)
 
 
 if __name__ == "__main__":
