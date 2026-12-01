@@ -129,6 +129,11 @@ def _finish(report: dict) -> int:
     for r in report.get("rule_results", []):
         if r["failed_count"]:
             print(f"  {r['rule_id']} {r['severity']:<9} failed={r['failed_count']}")
+            for problem in r["details"].get("problems", []) if r["rule_id"] == "Q01" else []:
+                print(f"      {problem}")
+            if r["rule_id"] == "Q10":
+                print(f"      max(available_at) {r['details']['max_available_at']}, lag {r['details']['lag_hours']} h"
+                      f" > {r['details']['threshold_days']} days")
     if report.get("accepted_sums"):
         print("accepted orders total_amount by currency: " +
               ", ".join(f"{k} {v}" for k, v in report["accepted_sums"].items()))
