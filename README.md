@@ -29,6 +29,7 @@ tools/lab04/ sql/lab04/ tests/lab04/                # Лаба 4: локальн
 lab05/ (комплект ЛР5 без змін), contracts/cityflow_v1.json, pipeline/   # Лаба 5: правила Q01–Q10, журнал, quarantine, validated
 sql/lab05/ tests/lab05/                          # Лаба 5: адаптер lab04_stg, перевірки validated, 25 тестів без БД
 lab06/ (комплект ЛР6 без змін), pipeline/warehouse.py, sql/lab06/, tests/lab06/   # Лаба 6: dwh, SCD, звірка, 13 тестів
+lab07/ (комплект ЛР7 без змін), dbt/, sql/lab07/, scripts/lab07/   # Лаба 7: dbt-моделі, вітрини, інкремент, 49 перевірок
 tests/lab02/                                     # правила (без БД) і надійність (з PostgreSQL)
 scripts/                                         # підготовка raw, схеми, збір метрик, генерація звітів
 docs/lab01/  docs/lab02/  docs/package_checksums.json  docs/report_meta.json
@@ -130,6 +131,39 @@ uv run python scripts/lab06/check_stops.py                                  # з
 uv run python scripts/lab06/build_erd.py
 ```
 Кожен запуск `pipeline warehouse` — одна транзакція: відсутні ключі вимірів → delta (SCD) → дати (`Europe/Kyiv`) → перевірка, що прийняті ключі не зникли → зіставлення з surrogate keys (версія клієнта за `created_at`) → `UPSERT` фактів з `IS DISTINCT FROM` → звірка ключів і сум за валютами. Код завершення 0 — завантажено; 1 — `FAILED`, усе відкочено (код помилки друкується, напр. `DIMENSION_KEY_NOT_FOUND`, `ORDER_DISAPPEARED`, `SCD2_CONFLICT`). Звіт запуску — `runtime/warehouse_reports/` (поза Git). Числа — `docs/lab06/results.md`, `docs/lab06/scd_evidence.md`, звірка — `docs/lab06/reconciliation.csv`, виводи — `docs/lab06/output/`.
+
+## Лаба 7: dbt-моделі та денні вітрини
+Нові об'єкти — схеми `analytics` (робочі моделі й вітрини, target `dev`), `lab07_check` і `lab07_check_result` (ізольована копія трьох замовлень для досліду, target `check`). `dwh` і `validated` лише читаються. Проєкт dbt — `dbt/` (копія `lab07/dbt/` + власні моделі `staging/`, `intermediate/`, `marts/`, `schema.yml`, `tests/`); граф — `docs/lab07/dbt_graph.png`.
+
+dbt вимагає Python 3.11, тому для нього окреме середовище `.venv-dbt` (створюється через uv, у Git не потрапляє). Профіль `dbt/profiles.yml` — копія `profiles.yml.example`, читає `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`.
+```fish
+docker compose up -d
+uv venv --python 3.11 .venv-dbt
+uv pip install --python .venv-dbt/bin/python -r lab07/requirements.txt   # dbt-core 1.10.13, dbt-postgres 1.10.0
+cp dbt/profiles.yml.example dbt/profiles.yml
+set -x PGHOST localhost; set -x PGPORT 5432; set -x PGDATABASE cityflow_s08; set -x PGUSER cityflow_user
+set -x PGPASSWORD (string replace "POSTGRES_PASSWORD=" "" (grep "^POSTGRES_PASSWORD=" .env))
+.venv-dbt/bin/dbt debug --project-dir dbt --profiles-dir dbt
+.venv-dbt/bin/dbt build --project-dir dbt --profiles-dir dbt                # 8 моделей, 38 тестів даних, 3 unit tests: PASS=49
+.venv-dbt/bin/dbt docs generate --project-dir dbt --profiles-dir dbt
+uv run python scripts/lab07/build_graph.py                                  # docs/lab07/dbt_graph.png з manifest.json
+psql -X -v ON_ERROR_STOP=1 -f sql/lab07/01_staging_check.sql                # джерела = staging
+psql -X -v ON_ERROR_STOP=1 -f sql/lab07/02_monthly_reconciliation.sql       # місяць × валюта: джерело = вітрина = ЛР3
+psql -X -v ON_ERROR_STOP=1 -f sql/lab07/03_independent_metrics.sql
+psql -X -v ON_ERROR_STOP=1 -f sql/lab07/04_examples.sql
+```
+Дослід 3 → 5 → 5 (змінює лише `lab07_check*`):
+```fish
+psql -X -v ON_ERROR_STOP=1 -f lab07/07_sandbox_setup.sql
+.venv-dbt/bin/dbt run --project-dir dbt --profiles-dir dbt --target check --select +int_orders --full-refresh
+psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql                  # 3/3, дві порожні вибірки
+psql -X -v ON_ERROR_STOP=1 -f lab07/07_apply_increment.sql
+.venv-dbt/bin/dbt run --project-dir dbt --profiles-dir dbt --target check --select +int_orders
+psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql                  # 5/5 (повторити три команди ще раз — знову 5/5)
+.venv-dbt/bin/dbt run --project-dir dbt --profiles-dir dbt --target check --select +int_orders --full-refresh
+psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql                  # 5/5 після повної перебудови
+```
+Негативний тест валюти (`ZZZ` → FAIL → відновлення → PASS) — команди з розділу 4 `lab07/results_template.md`. `dbt test` повертає код 1 при FAIL; кількість рядків-порушень видно у виводі (`Got 1 result`). Числа й пояснення — `docs/lab07/results.md`, виводи — `docs/lab07/output/`.
 
 ## Висновки та обмеження
 1. Ключі й grain чотирьох файлів підтверджено; повторення ключів — лише повні дублікати.
