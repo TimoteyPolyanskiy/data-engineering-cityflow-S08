@@ -22,3 +22,6 @@ data/raw/lab04/
 credentials.env
 api_keys.json
 *.log
+
+# Lab 5: exports from the DB (full data) stay local
+runtime/
