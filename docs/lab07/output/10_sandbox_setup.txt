@@ -1,0 +1,21 @@
+$ psql -X -v ON_ERROR_STOP=1 -f lab07/07_sandbox_setup.sql
+BEGIN
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+TRUNCATE TABLE
+INSERT 0 3
+UPDATE 3
+DO
+CREATE TABLE
+TRUNCATE TABLE
+INSERT 0 3
+COMMIT
+   order_id   | currency | total_amount |       created_at       | warehouse_modified_at  
+--------------+----------+--------------+------------------------+------------------------
+ S08-O0000001 | UAH      |       263.11 | 2025-09-01 11:47:50+00 | 2026-09-08 08:00:00+00
+ S08-O0000002 | UAH      |      1317.46 | 2025-09-01 12:22:06+00 | 2026-09-08 08:00:00+00
+ S08-O0000003 | UAH      |       761.30 | 2025-09-01 13:19:17+00 | 2026-09-08 08:00:00+00
+(3 rows)
+
+exit=0

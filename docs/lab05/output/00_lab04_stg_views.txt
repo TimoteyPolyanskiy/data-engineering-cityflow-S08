@@ -1,0 +1,3 @@
+view_name | row_count
+lab04_stg.orders | 420
+lab04_stg.delivery_events | 4064

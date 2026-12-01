@@ -1,0 +1,11 @@
+$ psql -X -v ON_ERROR_STOP=1 -f lab07/07_apply_increment.sql
+BEGIN
+UPDATE 1
+INSERT 0 2
+COMMIT
+ expected_rows 
+---------------
+             5
+(1 row)
+
+exit=0

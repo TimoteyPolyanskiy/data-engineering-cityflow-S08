@@ -1,0 +1,13 @@
+warehouse load OK (one transaction), publish_time 2026-12-01T02:56:46.796747+00:00
+dimensions inserted: merchant 0, product 0, customer initial versions 0
+customers_delta: rows 18, new versions 6, unchanged 12, repeat 0, unknown 0, out of order 0
+products_delta: rows 30, updated 30, repeat 0, unmatched 0, stale 0
+fact_orders: inserted 0, updated 0; fact_order_items: inserted 0, updated 0
+keys EXCEPT ALL: orders 0/0, items 0/0
+  order_items.line_total   EUR  source       305.42  dwh       305.42
+  order_items.line_total   UAH  source   3179134.01  dwh   3179134.01
+  order_items.line_total   USD  source       511.46  dwh       511.46
+  orders.total_amount      EUR  source       359.02  dwh       359.02
+  orders.total_amount      UAH  source   3876401.31  dwh   3876401.31
+  orders.total_amount      USD  source       610.05  dwh       610.05
+report: runtime/warehouse_reports/warehouse_2026-12-01T025646.796747_0000.json

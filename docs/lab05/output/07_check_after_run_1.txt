@@ -1,0 +1,53 @@
+== 1. Run journal (oldest first)
+                run_id                |  scope  | status  |      error_code       |  ref_date  | decisions | quarantined 
+--------------------------------------+---------+---------+-----------------------+------------+-----------+-------------
+ 0678ba8f-f8d8-4e1d-9b29-d5afc3af1d4e | dry_run | WARN    |                       | 2026-09-08 |     24507 |        1856
+ 8213589c-8b48-4ee7-98fd-ce3a40a08e9e | test    | PASS    |                       | 2026-09-08 |        24 |           0
+ 3dec50c1-f31b-4ff7-82d6-09d17c255793 | test    | PASS    |                       | 2026-09-08 |        30 |           6
+ 3206abe4-b49d-46d5-b875-1b760cfa28b7 | test    | BLOCKED | Q01_EXPORT_INCOMPLETE | 2026-09-08 |         0 |           0
+ 39ba81dd-33a2-4406-bc10-de91762e5cfc | project | WARN    |                       | 2026-09-08 |     24507 |        1856
+
+== 2. Balance of the published run: input (from manifest) = accepted + rejected + duplicate
+ entity | input | accepted | rejected | duplicate | balanced 
+--------+-------+----------+----------+-----------+----------
+ events |  4064 |     2208 |     1856 |         0 | t
+ items  | 14027 |    14027 |        0 |         0 | t
+ orders |  6416 |     6416 |        0 |         0 | t
+
+== 3. Quarantine = rejected for every run that stored decisions
+                run_id                |  scope  | rejected | quarantined 
+--------------------------------------+---------+----------+-------------
+ 0678ba8f-f8d8-4e1d-9b29-d5afc3af1d4e | dry_run |     1856 |        1856
+ 8213589c-8b48-4ee7-98fd-ce3a40a08e9e | test    |        0 |           0
+ 3dec50c1-f31b-4ff7-82d6-09d17c255793 | test    |        6 |           6
+ 39ba81dd-33a2-4406-bc10-de91762e5cfc | project |     1856 |        1856
+
+== 4. validated: rows, one quality_run_id per table, children of rejected/missing orders
+   table_name    | rows  | run_ids 
+-----------------+-------+---------
+ orders          |  6416 |       1
+ order_items     | 14027 |       1
+ delivery_events |  2208 |       1
+
+ items_of_rejected_orders | events_of_rejected_orders | events_without_order 
+--------------------------+---------------------------+----------------------
+                        0 |                         0 |                    0
+
+== 5. Money by currency: validated.orders vs accepted source orders (core + lab 4 slice)
+ currency | orders | validated_sum | source_sum | equal 
+----------+--------+---------------+------------+-------
+ EUR      |     33 |        359.02 |     359.02 | t
+ UAH      |   6340 |    3876401.31 | 3876401.31 | t
+ USD      |     43 |        610.05 |     610.05 | t
+
+== 6. Business fingerprint of validated (quality_run_id excluded): equal after every rerun
+   table_name    |               md5                
+-----------------+----------------------------------
+ orders          | c8bc751f8357bd06e8b325904ca84321
+ order_items     | 5e9c14db127147c9e6aecb2d0872d89b
+ delivery_events | 3abbfe2e1d8eb4281587187078aa1ffb
+
+       validated_quality_run_id       
+--------------------------------------
+ 39ba81dd-33a2-4406-bc10-de91762e5cfc
+

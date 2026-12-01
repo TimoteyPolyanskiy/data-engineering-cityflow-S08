@@ -14,3 +14,22 @@ __pycache__/
 *.zip
 *.dump
 *.sql.gz
+
+# Лаба 4: варіант із секретами, локальна конфігурація та raw-копії (правила з .gitignore.lab04)
+.env.lab04
+data/lab04_variant/
+data/raw/lab04/
+credentials.env
+api_keys.json
+*.log
+
+# Lab 5: exports from the DB (full data) stay local
+runtime/
+
+# Lab 7: dbt environment, local profile and dbt artefacts
+.venv-dbt/
+dbt/profiles.yml
+dbt/target/
+dbt/logs/
+logs/
+dbt/.user.yml

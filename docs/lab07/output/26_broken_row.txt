@@ -1,0 +1,7 @@
+$ psql -X -v ON_ERROR_STOP=1 -c "SELECT order_id, currency FROM lab07_check_result.int_orders WHERE currency NOT IN ('UAH','EUR','USD')"
+   order_id   | currency 
+--------------+----------
+ S08-O0000001 | ZZZ
+(1 row)
+
+exit=0

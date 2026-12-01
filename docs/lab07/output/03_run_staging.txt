@@ -1,0 +1,18 @@
+03:07:06  Running with dbt=1.10.13
+03:07:06  Registered adapter: postgres=1.10.0
+03:07:06  Found 8 models, 7 sources, 477 macros
+03:07:06  
+03:07:06  Concurrency: 1 threads (target='dev')
+03:07:06  
+03:07:06  1 of 3 START sql view model analytics.stg_events ............................... [RUN]
+03:07:06  1 of 3 OK created sql view model analytics.stg_events .......................... [CREATE VIEW in 0.07s]
+03:07:06  2 of 3 START sql view model analytics.stg_items ................................ [RUN]
+03:07:06  2 of 3 OK created sql view model analytics.stg_items ........................... [CREATE VIEW in 0.03s]
+03:07:06  3 of 3 START sql view model analytics.stg_orders ............................... [RUN]
+03:07:06  3 of 3 OK created sql view model analytics.stg_orders .......................... [CREATE VIEW in 0.04s]
+03:07:06  
+03:07:06  Finished running 3 view models in 0 hours 0 minutes and 0.27 seconds (0.27s).
+03:07:06  
+03:07:06  Completed successfully
+03:07:06  
+03:07:06  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=3

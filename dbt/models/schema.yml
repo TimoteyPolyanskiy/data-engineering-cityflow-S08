@@ -1,0 +1,219 @@
+version: 2
+
+# Time zone for every report_date: Europe/Kyiv. Money: in the order currency
+# (UAH, EUR or USD); currencies are never added together. Durations: minutes.
+
+models:
+  - name: stg_orders
+    description: "Grain: one warehouse order (order_id), all statuses. Explicit columns of dwh.fact_orders (target dev) or lab07_check.fact_orders (target check)."
+    columns:
+      - name: order_id
+        description: "Business key of the order."
+        data_tests: [not_null, unique]
+
+  - name: stg_items
+    description: "Grain: one accepted order item (order_item_id) from dwh.fact_order_items."
+    columns:
+      - name: order_item_id
+        data_tests: [not_null, unique]
+      - name: quantity
+        description: "Units of the product in the item (> 0)."
+      - name: line_total
+        description: "Item amount in the item currency."
+      - name: product_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('warehouse', 'dim_product')
+                field: product_key
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_orders')
+                field: order_id
+
+  - name: stg_events
+    description: "Grain: one accepted delivery event (event_id) from validated.delivery_events."
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: delivery_id
+        data_tests: [not_null]
+
+  - name: int_orders
+    description: >
+      Grain: one order (order_id), same fields as the fact. Incremental model:
+      unique_key order_id, strategy delete+insert; a repeated run reads rows with
+      warehouse_modified_at >= the largest value already stored (the watermark).
+      The first run and --full-refresh read all facts.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: currency
+        description: "Order currency; one of UAH, EUR, USD."
+        data_tests:
+          - accepted_values:
+              name: valid_int_orders_currency
+              arguments:
+                values: ['UAH', 'EUR', 'USD']
+      - name: customer_key
+        description: "Surrogate key of the customer version valid at created_at (lab 6)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('warehouse', 'dim_customer')
+                field: customer_key
+      - name: merchant_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('warehouse', 'dim_merchant')
+                field: merchant_key
+      - name: date_key
+        description: "(created_at AT TIME ZONE 'Europe/Kyiv')::date."
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('warehouse', 'dim_date')
+                field: date_key
+      - name: warehouse_modified_at
+        description: "Technical time when the warehouse last changed the fact; used as the watermark."
+        data_tests: [not_null]
+
+  - name: int_items_by_order
+    description: "Grain: one order that has at least one accepted item (order_id)."
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: known_units
+        description: "SUM(quantity) of the accepted items of the order."
+      - name: item_count
+        description: "COUNT(*) of the accepted items of the order."
+
+  - name: int_delivery_times
+    description: >
+      Grain: one delivery (delivery_id). picked_up_at = earliest courier_picked_up,
+      delivered_at = latest delivered. If a time is missing or delivered_at < picked_up_at,
+      duration_minutes is NULL and has_valid_duration is false (never replaced by 0).
+    columns:
+      - name: delivery_id
+        data_tests: [not_null, unique]
+      - name: order_id
+        description: "The only order of the delivery (checked by assert_delivery_single_order)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_orders')
+                field: order_id
+      - name: duration_minutes
+        description: "EXTRACT(EPOCH FROM (delivered_at - picked_up_at)) / 60.0, minutes."
+      - name: has_valid_duration
+        data_tests: [not_null]
+
+  - name: mart_orders_daily
+    description: >
+      Grain: report_date (order creation day, Europe/Kyiv) x merchant_key x currency.
+      Delivered orders only; each order counted once, including orders without items.
+    columns:
+      - name: report_date
+        description: "(created_at AT TIME ZONE 'Europe/Kyiv')::date."
+        data_tests: [not_null]
+      - name: merchant_key
+        data_tests: [not_null]
+      - name: merchant_name
+        description: "Current name from dwh.dim_merchant, joined after aggregation."
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: order_count
+        description: "Number of delivered orders, including those without items."
+      - name: order_amount
+        description: "SUM(total_amount), each order exactly once, in the row currency."
+      - name: avg_order_amount
+        description: "ROUND(order_amount / order_count, 2)."
+      - name: known_units
+        description: "SUM(quantity) of accepted items; an order without items adds 0."
+      - name: orders_without_items
+        description: "Number of delivered orders without accepted items."
+
+  - name: mart_delivery_daily
+    description: >
+      Grain: report_date (creation day of the order, Europe/Kyiv) x merchant_key x currency.
+      Orders of all statuses that have a known delivery_id.
+    columns:
+      - name: report_date
+        data_tests: [not_null]
+      - name: merchant_key
+        data_tests: [not_null]
+      - name: merchant_name
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: delivery_count
+        description: "Number of known delivery_id (not number of events)."
+      - name: measured_count
+        description: "Deliveries with a valid pair of times."
+      - name: missing_duration_count
+        description: "Deliveries without a valid pair of times."
+      - name: total_duration_minutes
+        description: "Sum of valid durations in minutes; 0 when nothing is measured."
+      - name: avg_duration_minutes
+        description: "total_duration_minutes / measured_count; NULL when measured_count = 0."
+
+unit_tests:
+  - name: ut_orders_daily_order_without_items
+    description: "Manual example: order A (100, items 2+1) and delivered order B (80, no items) in one daily group."
+    model: mart_orders_daily
+    given:
+      - input: ref('int_orders')
+        rows:
+          - {order_id: A, merchant_key: 1, currency: UAH, total_amount: 100, order_status: delivered, created_at: "2026-01-10 10:00:00+00"}
+          - {order_id: B, merchant_key: 1, currency: UAH, total_amount: 80, order_status: delivered, created_at: "2026-01-10 12:00:00+00"}
+          - {order_id: C, merchant_key: 1, currency: UAH, total_amount: 999, order_status: cancelled, created_at: "2026-01-10 12:00:00+00"}
+      - input: ref('int_items_by_order')
+        rows:
+          - {order_id: A, known_units: 3, item_count: 2}
+      - input: source('warehouse', 'dim_merchant')
+        rows:
+          - {merchant_key: 1, merchant_name: Test Merchant}
+    expect:
+      rows:
+        - {report_date: "2026-01-10", merchant_key: 1, merchant_name: Test Merchant, currency: UAH, order_count: 2, order_amount: "180.00", avg_order_amount: "90.00", known_units: 3, orders_without_items: 1}
+
+  - name: ut_delivery_daily_one_missing_time
+    description: "Manual example: two deliveries of one merchant and day, 20 minutes and only a delivered time."
+    model: mart_delivery_daily
+    given:
+      - input: ref('int_delivery_times')
+        rows:
+          - {delivery_id: D1, order_id: O1, duration_minutes: 20, has_valid_duration: true}
+          - {delivery_id: D2, order_id: O2, duration_minutes: null, has_valid_duration: false}
+      - input: ref('int_orders')
+        rows:
+          - {order_id: O1, merchant_key: 1, currency: UAH, created_at: "2026-01-10 10:00:00+00"}
+          - {order_id: O2, merchant_key: 1, currency: UAH, created_at: "2026-01-10 11:00:00+00"}
+      - input: source('warehouse', 'dim_merchant')
+        rows:
+          - {merchant_key: 1, merchant_name: Test Merchant}
+    expect:
+      rows:
+        - {report_date: "2026-01-10", merchant_key: 1, merchant_name: Test Merchant, currency: UAH, delivery_count: 2, measured_count: 1, missing_duration_count: 1, total_duration_minutes: 20, avg_duration_minutes: "20.0000000000000000"}
+
+  - name: ut_delivery_times_invalid_pairs
+    description: "Delivered before pick-up, or only one time: duration is NULL, not 0."
+    model: int_delivery_times
+    given:
+      - input: ref('stg_events')
+        rows:
+          - {event_id: e1, delivery_id: D1, order_id: O1, event_type: courier_picked_up, occurred_at: "2026-01-10 10:00:00+00"}
+          - {event_id: e2, delivery_id: D1, order_id: O1, event_type: delivered, occurred_at: "2026-01-10 10:20:00+00"}
+          - {event_id: e3, delivery_id: D2, order_id: O2, event_type: delivered, occurred_at: "2026-01-10 10:20:00+00"}
+          - {event_id: e4, delivery_id: D3, order_id: O3, event_type: courier_picked_up, occurred_at: "2026-01-10 11:00:00+00"}
+          - {event_id: e5, delivery_id: D3, order_id: O3, event_type: delivered, occurred_at: "2026-01-10 10:30:00+00"}
+    expect:
+      rows:
+        - {delivery_id: D1, duration_minutes: "20.0000000000000000", has_valid_duration: true}
+        - {delivery_id: D2, duration_minutes: null, has_valid_duration: false}
+        - {delivery_id: D3, duration_minutes: null, has_valid_duration: false}

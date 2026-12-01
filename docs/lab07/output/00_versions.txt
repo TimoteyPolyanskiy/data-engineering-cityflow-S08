@@ -1,0 +1,20 @@
+$ .venv-dbt/bin/python --version; dbt --version; psql --version; SELECT version()
+Python 3.11.17
+Core:
+  - installed: 1.10.13
+  - latest:    1.12.7  - Update available!
+
+  Your version of dbt-core is out of date!
+  You can find instructions for upgrading here:
+  https://docs.getdbt.com/docs/installation
+
+Plugins:
+  - postgres: 1.10.0 - Update available!
+
+  At least one plugin is out of date with dbt-core.
+  You can find instructions for upgrading here:
+  https://docs.getdbt.com/docs/installation
+
+
+psql (PostgreSQL) 18.6
+PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit

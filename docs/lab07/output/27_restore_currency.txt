@@ -1,0 +1,3 @@
+$ psql -X -v ON_ERROR_STOP=1 -c "UPDATE lab07_check.fact_orders f SET currency=b.currency FROM lab07_check.baseline b WHERE b.order_id=f.order_id AND f.currency='ZZZ'"
+UPDATE 1
+exit=0

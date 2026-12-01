@@ -1,0 +1,5 @@
+1. order disappeared from validated: stopped with ORDER_DISAPPEARED: 1 order(s), e.g. S08-O0000001
+  outer transaction rolled back
+2. customer without dwh version: stopped with DIMENSION_KEY_NOT_FOUND: 1 order(s) without exactly one customer version or merchant, e.g. S08-O0000001
+  outer transaction rolled back
+after both scenarios: validated.orders has 1 row for S08-O0000001, customer_id S08-C000147

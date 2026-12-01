@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.7.0 -- /home/tim/uni/sem_1/data-engineering-cityflow-S08/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/tim/uni/sem_1/data-engineering-cityflow-S08
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 25 items
+
+tests/lab05/test_quality_rules.py::test_normal_fixture_accepts_all_24_events PASSED [  4%]
+tests/lab05/test_quality_rules.py::test_mixed_fixture_counts PASSED      [  8%]
+tests/lab05/test_quality_rules.py::test_mixed_fixture_reasons_point_to_the_planted_problems PASSED [ 12%]
+tests/lab05/test_quality_rules.py::test_mixed_fixture_order_does_not_change_the_result PASSED [ 16%]
+tests/lab05/test_quality_rules.py::test_reversed_mixed_fixture_keeps_counts PASSED [ 20%]
+tests/lab05/test_quality_rules.py::test_incomplete_fixture_is_blocked PASSED [ 24%]
+tests/lab05/test_quality_rules.py::test_clean_rows_are_accepted_and_balanced PASSED [ 28%]
+tests/lab05/test_quality_rules.py::test_numeric_id_and_float_money_are_rejected PASSED [ 32%]
+tests/lab05/test_quality_rules.py::test_timestamp_without_offset_is_rejected PASSED [ 36%]
+tests/lab05/test_quality_rules.py::test_quantity_must_be_positive_integer PASSED [ 40%]
+tests/lab05/test_quality_rules.py::test_currency_with_space_is_rejected_not_normalized PASSED [ 44%]
+tests/lab05/test_quality_rules.py::test_negative_amount_and_unknown_status PASSED [ 48%]
+tests/lab05/test_quality_rules.py::test_same_order_in_core_and_api_is_one_accepted_plus_duplicate PASSED [ 52%]
+tests/lab05/test_quality_rules.py::test_conflicting_versions_reject_the_whole_group PASSED [ 56%]
+tests/lab05/test_quality_rules.py::test_child_of_missing_order_and_missing_product PASSED [ 60%]
+tests/lab05/test_quality_rules.py::test_unknown_customer_rejects_order PASSED [ 64%]
+tests/lab05/test_quality_rules.py::test_event_version_type_and_required_fields PASSED [ 68%]
+tests/lab05/test_quality_rules.py::test_several_violations_count_as_one_rejected_row PASSED [ 72%]
+tests/lab05/test_quality_rules.py::test_q09_total_mismatch_is_only_a_warning PASSED [ 76%]
+tests/lab05/test_quality_rules.py::test_q10_freshness_uses_reference_time_not_the_clock PASSED [ 80%]
+tests/lab05/test_quality_rules.py::test_sums_are_kept_per_currency PASSED [ 84%]
+tests/lab05/test_quality_rules.py::test_complete_export_passes_q01 PASSED [ 88%]
+tests/lab05/test_quality_rules.py::test_incomplete_or_changed_export_is_blocked[kwargs0-EXPORT_FILE_MISSING:events.json] PASSED [ 92%]
+tests/lab05/test_quality_rules.py::test_incomplete_or_changed_export_is_blocked[kwargs1-EXPORT_CHECKSUM_MISMATCH:core_orders.json] PASSED [ 96%]
+tests/lab05/test_quality_rules.py::test_export_of_another_student_is_blocked PASSED [100%]
+
+============================== 25 passed in 0.04s ==============================

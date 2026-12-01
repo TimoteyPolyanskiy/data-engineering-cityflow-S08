@@ -1,0 +1,37 @@
+$ psql -X -v ON_ERROR_STOP=1 -c "UPDATE lab07_check.fact_orders f SET total_amount=b.total_amount, warehouse_modified_at=b.warehouse_modified_at FROM lab07_check.baseline b WHERE b.order_id=f.order_id AND f.order_id='S08-O0000002'" && .venv-dbt/bin/dbt run --project-dir dbt --profiles-dir dbt --target check --select +int_orders --full-refresh && psql -X -v ON_ERROR_STOP=1 -f lab07/07_check_increment.sql && psql -X -v ON_ERROR_STOP=1 -c "SELECT md5(string_agg(t::text, '|' ORDER BY order_id)) AS int_orders_md5 FROM lab07_check_result.int_orders t"
+UPDATE 1
+03:10:37  Running with dbt=1.10.13
+03:10:37  Registered adapter: postgres=1.10.0
+03:10:37  Found 8 models, 38 data tests, 7 sources, 477 macros, 3 unit tests
+03:10:37  
+03:10:37  Concurrency: 1 threads (target='check')
+03:10:37  
+03:10:37  1 of 2 START sql view model lab07_check_result.stg_orders ...................... [RUN]
+03:10:37  1 of 2 OK created sql view model lab07_check_result.stg_orders ................. [CREATE VIEW in 0.07s]
+03:10:37  2 of 2 START sql incremental model lab07_check_result.int_orders ............... [RUN]
+03:10:37  2 of 2 OK created sql incremental model lab07_check_result.int_orders .......... [SELECT 5 in 0.07s]
+03:10:37  
+03:10:37  Finished running 1 incremental model, 1 view model in 0 hours 0 minutes and 0.25 seconds (0.25s).
+03:10:37  
+03:10:37  Completed successfully
+03:10:37  
+03:10:37  Done. PASS=2 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=2
+ source_rows | target_rows 
+-------------+-------------
+           5 |           5
+(1 row)
+
+ difference | order_id | customer_key | merchant_key | date_key | created_at | order_status | currency | subtotal_amount | delivery_fee | discount_amount | total_amount | warehouse_modified_at 
+------------+----------+--------------+--------------+----------+------------+--------------+----------+-----------------+--------------+-----------------+--------------+-----------------------
+(0 rows)
+
+ order_id | copies 
+----------+--------
+(0 rows)
+
+          int_orders_md5          
+----------------------------------
+ 2920b9004542f32e876e0bab3bc7919d
+(1 row)
+
+exit=0

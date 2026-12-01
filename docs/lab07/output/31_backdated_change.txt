@@ -1,0 +1,8 @@
+$ psql -X -v ON_ERROR_STOP=1 -c "SELECT max(warehouse_modified_at) AS watermark FROM lab07_check_result.int_orders" -c "UPDATE lab07_check.fact_orders SET total_amount=total_amount+1, warehouse_modified_at=TIMESTAMPTZ '2026-09-30 00:00:00+00' WHERE order_id='S08-O0000002'"
+       watermark        
+------------------------
+ 2026-10-01 10:00:00+00
+(1 row)
+
+UPDATE 1
+exit=0
