@@ -2,7 +2,7 @@
 
 Навчальний проєкт з дисципліни «Методи та технології інженерії даних» (ЛНУ ім. І. Франка, ФЕП-34). Студент: Полянський Тимотей, `student_id = S08`.
 Предметна область — сервіс міських замовлень і доставки **CityFlow**: клієнти, партнерські заклади, товари, замовлення та їхні позиції.
-Проєкт розвивається етапами; тут — Лабораторні роботи №1 (профілювання джерел), №2 (PostgreSQL: завантаження, цілісність, транзакції) №3 (аналітичний SQL: CTE, віконні функції, план запиту й індекс), №4 (надійне отримання даних із файлового пакета та REST API) та №5 (автоматизований контроль якості: контракт, quarantine, validated).
+Проєкт розвивається етапами; тут — Лабораторні роботи №1 (профілювання джерел), №2 (PostgreSQL: завантаження, цілісність, транзакції) №3 (аналітичний SQL: CTE, віконні функції, план запиту й індекс), №4 (надійне отримання даних із файлового пакета та REST API), №5 (автоматизований контроль якості: контракт, quarantine, validated) та №6 (аналітичне сховище `dwh`: виміри, факти, SCD Type 1/2).
 
 ## Джерела даних
 | Пакет | Файли | Каталог |
@@ -28,6 +28,7 @@ src/lab04/student.py (моє), main.py, support.py      # Лаба 4: три ф�
 tools/lab04/ sql/lab04/ tests/lab04/                # Лаба 4: локальний API, таблиці stg/audit, 26 відкритих тестів
 lab05/ (комплект ЛР5 без змін), contracts/cityflow_v1.json, pipeline/   # Лаба 5: правила Q01–Q10, журнал, quarantine, validated
 sql/lab05/ tests/lab05/                          # Лаба 5: адаптер lab04_stg, перевірки validated, 25 тестів без БД
+lab06/ (комплект ЛР6 без змін), pipeline/warehouse.py, sql/lab06/, tests/lab06/   # Лаба 6: dwh, SCD, звірка, 13 тестів
 tests/lab02/                                     # правила (без БД) і надійність (з PostgreSQL)
 scripts/                                         # підготовка raw, схеми, збір метрик, генерація звітів
 docs/lab01/  docs/lab02/  docs/package_checksums.json  docs/report_meta.json
@@ -106,6 +107,29 @@ docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab0
 ```
 Коди завершення `python -m pipeline quality`: **0** — PASS або WARN (дані опубліковано, якщо scope project); **2** — BLOCKED (Q01 або сутність без жодного прийнятого ключа; validated не змінюється); **1** — FAILED (помилка програми/БД, транзакцію відкочено). Команда друкує `run_id`, статус, кількості й шлях JSON-звіту `runtime/quality_reports/<run_id>.json` (поза Git).
 Версії: Python 3.14.8, psycopg 3.3.6, pytest 9.1.1, PostgreSQL 16.15. Числа й пояснення — `docs/lab05/results.md`, виводи — `docs/lab05/output/`.
+
+## Лаба 6: аналітичне сховище `dwh`
+Нові об'єкти — схеми `dwh` (наданий `lab06/06_schema.sql`: 4 виміри, 2 факти) і `lab06_input` (`sql/lab06/00_input_tables.sql`: рядки файлів змін). `core` і `validated` лише читаються. Модель і grain — `docs/lab06/model.md`, ERD — `docs/lab06/erd.png`.
+
+```fish
+docker compose up -d
+set -x DATABASE_URL (string replace "DATABASE_URL=" "" (grep "^DATABASE_URL=" .env.lab04))
+uv run python lab06/run_sql.py lab06/06_schema.sql
+uv run python lab06/run_sql.py sql/lab06/00_input_tables.sql
+uv run python -m pytest -q tests/lab06                                      # 13 passed, без БД
+uv run python -m pipeline warehouse --student S08                           # початкове завантаження
+uv run python -m pipeline warehouse --student S08 --changes lab06/changes/S08   # Type 1 товари, Type 2 місто клієнта
+uv run python -m pipeline warehouse --student S08 --changes lab06/changes/S08   # повтор: 0 нових версій
+uv run python -m pipeline warehouse --student S08                           # повтор baseline: стан той самий
+uv run python lab06/run_sql.py lab06/06_check_scd.sql                       # три запити, 0 рядків
+docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab06/01_state.sql
+docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab06/02_reconciliation.sql
+docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab06/03_scd_evidence.sql
+docker compose exec -T postgres psql -q -U cityflow_user -d cityflow_s08 < sql/lab06/04_reconciliation_csv.sql > docs/lab06/reconciliation.csv
+uv run python scripts/lab06/check_stops.py                                  # зупинки; транзакція відкочується
+uv run python scripts/lab06/build_erd.py
+```
+Кожен запуск `pipeline warehouse` — одна транзакція: відсутні ключі вимірів → delta (SCD) → дати (`Europe/Kyiv`) → перевірка, що прийняті ключі не зникли → зіставлення з surrogate keys (версія клієнта за `created_at`) → `UPSERT` фактів з `IS DISTINCT FROM` → звірка ключів і сум за валютами. Код завершення 0 — завантажено; 1 — `FAILED`, усе відкочено (код помилки друкується, напр. `DIMENSION_KEY_NOT_FOUND`, `ORDER_DISAPPEARED`, `SCD2_CONFLICT`). Звіт запуску — `runtime/warehouse_reports/` (поза Git). Числа — `docs/lab06/results.md`, `docs/lab06/scd_evidence.md`, звірка — `docs/lab06/reconciliation.csv`, виводи — `docs/lab06/output/`.
 
 ## Висновки та обмеження
 1. Ключі й grain чотирьох файлів підтверджено; повторення ключів — лише повні дублікати.
