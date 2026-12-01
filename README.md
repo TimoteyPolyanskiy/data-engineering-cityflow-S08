@@ -2,7 +2,7 @@
 
 Навчальний проєкт з дисципліни «Методи та технології інженерії даних» (ЛНУ ім. І. Франка, ФЕП-34). Студент: Полянський Тимотей, `student_id = S08`.
 Предметна область — сервіс міських замовлень і доставки **CityFlow**: клієнти, партнерські заклади, товари, замовлення та їхні позиції.
-Проєкт розвивається етапами; тут — Лабораторні роботи №1 (профілювання джерел), №2 (PostgreSQL: завантаження, цілісність, транзакції) №3 (аналітичний SQL: CTE, віконні функції, план запиту й індекс) та №4 (надійне отримання даних із файлового пакета та REST API).
+Проєкт розвивається етапами; тут — Лабораторні роботи №1 (профілювання джерел), №2 (PostgreSQL: завантаження, цілісність, транзакції) №3 (аналітичний SQL: CTE, віконні функції, план запиту й індекс), №4 (надійне отримання даних із файлового пакета та REST API) та №5 (автоматизований контроль якості: контракт, quarantine, validated).
 
 ## Джерела даних
 | Пакет | Файли | Каталог |
@@ -26,6 +26,8 @@ sql/lab02/{01_ddl,02_checks}.sql
 sql/lab03/00–08_*.sql, 09_report_evidence.sql      # Лаба 3: комплект викладача + власні VIEW у 01 і 03
 src/lab04/student.py (моє), main.py, support.py      # Лаба 4: три функції отримання + наданий завантажувач
 tools/lab04/ sql/lab04/ tests/lab04/                # Лаба 4: локальний API, таблиці stg/audit, 26 відкритих тестів
+lab05/ (комплект ЛР5 без змін), contracts/cityflow_v1.json, pipeline/   # Лаба 5: правила Q01–Q10, журнал, quarantine, validated
+sql/lab05/ tests/lab05/                          # Лаба 5: адаптер lab04_stg, перевірки validated, 25 тестів без БД
 tests/lab02/                                     # правила (без БД) і надійність (з PostgreSQL)
 scripts/                                         # підготовка raw, схеми, збір метрик, генерація звітів
 docs/lab01/  docs/lab02/  docs/package_checksums.json  docs/report_meta.json
@@ -82,6 +84,28 @@ docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab0
 uv run python scripts/lab04/check_broken_package.py    # змінений / неповний пакет відхиляється
 ```
 Raw-копії (`data/raw/lab04/<run_id>/`: `source.zip`, `api/page_NNNN.json` + `.meta.json`, `run.json`, `run.log`) у Git не входять. Числа й пояснення — `docs/lab04/results.md`, виводи — `docs/lab04/output/`.
+
+## Лаба 5: контроль якості → quarantine → validated
+Нові об'єкти — схеми `quality`, `quarantine`, `validated` (`lab05/05_schema.sql`) і два read-only представлення `lab04_stg.orders` / `lab04_stg.delivery_events` над `stg.lab04_records` (мій комплект ЛР4 зберігав зріз там; `lab05/export_sources.py` використовується без змін). `core`, `stg`, `audit`, `lab03_cf` не змінюються.
+
+Команди (fish, з кореня репозиторію; `DATABASE_URL` береться з `.env.lab04` і не друкується):
+```fish
+docker compose up -d
+set -x DATABASE_URL (string replace "DATABASE_URL=" "" (grep "^DATABASE_URL=" .env.lab04))
+uv run python lab05/run_sql.py sql/lab05/00_lab04_stg_views.sql     # 420 замовлень, 4064 події
+uv run python lab05/run_sql.py lab05/05_schema.sql
+uv run python lab05/export_sources.py --student S08 --out runtime/source_01   # новий каталог для кожного експорту
+uv run python lab05/inspect_export.py runtime/source_01
+uv run python -m pytest -q tests/lab05                                # 25 passed, без БД
+uv run python -m pipeline quality --student S08 --input lab05/test_data/S08/mixed.json --reference-time 2026-09-08T08:00:00Z   # scope test, без публікації
+uv run python -m pipeline quality --student S08 --input runtime/source_01 --reference-time 2026-09-08T08:00:00Z   # scope project, публікація
+uv run python -m pipeline quality --student S08 --input runtime/source_01 --reference-time 2026-09-08T08:00:00Z --fail-before-commit   # демо: FAILED, validated без змін
+uv run python -m pipeline quality --student S08 --input runtime/source_01 --reference-time 2026-10-15T08:00:00Z --dry-run   # Q10, без публікації
+docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab05/01_check_validated.sql
+docker compose exec -T postgres psql -U cityflow_user -d cityflow_s08 < sql/lab05/02_quarantine_examples.sql
+```
+Коди завершення `python -m pipeline quality`: **0** — PASS або WARN (дані опубліковано, якщо scope project); **2** — BLOCKED (Q01 або сутність без жодного прийнятого ключа; validated не змінюється); **1** — FAILED (помилка програми/БД, транзакцію відкочено). Команда друкує `run_id`, статус, кількості й шлях JSON-звіту `runtime/quality_reports/<run_id>.json` (поза Git).
+Версії: Python 3.14.8, psycopg 3.3.6, pytest 9.1.1, PostgreSQL 16.15. Числа й пояснення — `docs/lab05/results.md`, виводи — `docs/lab05/output/`.
 
 ## Висновки та обмеження
 1. Ключі й grain чотирьох файлів підтверджено; повторення ключів — лише повні дублікати.
