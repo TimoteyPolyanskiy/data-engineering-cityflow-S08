@@ -1,0 +1,44 @@
+digraph dbt {
+  rankdir=LR; nodesep=0.25; ranksep=0.6;
+  node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=11];
+  { rank=same; "source.cityflow.accepted.delivery_events"; "source.cityflow.order_source.fact_orders"; "source.cityflow.warehouse.dim_merchant"; "source.cityflow.warehouse.fact_order_items"; }
+  "source.cityflow.accepted.delivery_events" [label="validated.delivery_events
+source('accepted')", fillcolor="#e2e8f0"];
+  "source.cityflow.order_source.fact_orders" [label="dwh.fact_orders
+source('order_source')", fillcolor="#e2e8f0"];
+  "source.cityflow.warehouse.dim_merchant" [label="dwh.dim_merchant
+source('warehouse')", fillcolor="#e2e8f0"];
+  "source.cityflow.warehouse.fact_order_items" [label="dwh.fact_order_items
+source('warehouse')", fillcolor="#e2e8f0"];
+  { rank=same; "model.cityflow.stg_events"; "model.cityflow.stg_items"; "model.cityflow.stg_orders"; }
+  "model.cityflow.stg_events" [label="stg_events
+(view)", fillcolor="#dbeafe"];
+  "model.cityflow.stg_items" [label="stg_items
+(view)", fillcolor="#dbeafe"];
+  "model.cityflow.stg_orders" [label="stg_orders
+(view)", fillcolor="#dbeafe"];
+  { rank=same; "model.cityflow.int_delivery_times"; "model.cityflow.int_items_by_order"; "model.cityflow.int_orders"; }
+  "model.cityflow.int_delivery_times" [label="int_delivery_times
+(view)", fillcolor="#fef3c7"];
+  "model.cityflow.int_items_by_order" [label="int_items_by_order
+(view)", fillcolor="#fef3c7"];
+  "model.cityflow.int_orders" [label="int_orders
+(incremental)", fillcolor="#fef3c7"];
+  { rank=same; "model.cityflow.mart_delivery_daily"; "model.cityflow.mart_orders_daily"; }
+  "model.cityflow.mart_delivery_daily" [label="mart_delivery_daily
+(table)", fillcolor="#dcfce7"];
+  "model.cityflow.mart_orders_daily" [label="mart_orders_daily
+(table)", fillcolor="#dcfce7"];
+  "model.cityflow.int_delivery_times" -> "model.cityflow.mart_delivery_daily";
+  "model.cityflow.int_items_by_order" -> "model.cityflow.mart_orders_daily";
+  "model.cityflow.int_orders" -> "model.cityflow.mart_delivery_daily";
+  "model.cityflow.int_orders" -> "model.cityflow.mart_orders_daily";
+  "model.cityflow.stg_events" -> "model.cityflow.int_delivery_times";
+  "model.cityflow.stg_items" -> "model.cityflow.int_items_by_order";
+  "model.cityflow.stg_orders" -> "model.cityflow.int_orders";
+  "source.cityflow.accepted.delivery_events" -> "model.cityflow.stg_events";
+  "source.cityflow.order_source.fact_orders" -> "model.cityflow.stg_orders";
+  "source.cityflow.warehouse.dim_merchant" -> "model.cityflow.mart_delivery_daily";
+  "source.cityflow.warehouse.dim_merchant" -> "model.cityflow.mart_orders_daily";
+  "source.cityflow.warehouse.fact_order_items" -> "model.cityflow.stg_items";
+}
